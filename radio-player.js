@@ -9,13 +9,13 @@
   var volume=document.getElementById("volume");
   var channel=null;
 
-  if("BroadcastChannel" in window)channel=new BroadcastChannel("yazeed-radio-player");
+  if("BroadcastChannel" in window)channel=new BroadcastChannel("tazawwadu-radio-player");
 
   function notifyParent(type){
     var message={type:type,token:token};
     if(channel)channel.postMessage(message);
     if(window.opener&&!window.opener.closed){
-      window.opener.postMessage({channel:"yazeed-radio-player",type:type,token:token},"*");
+      window.opener.postMessage({channel:"tazawwadu-radio-player",type:type,token:token},"*");
     }
   }
   function setPlaying(playing){

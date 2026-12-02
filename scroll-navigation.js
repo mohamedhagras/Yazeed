@@ -1,4 +1,69 @@
 (function(){
+  var nav=document.querySelector(".motion-nav");
+  var navLinks=document.getElementById("primaryNavLinks");
+  var menuToggle=document.getElementById("navMenuToggle");
+  if(nav&&navLinks&&menuToggle){
+    var originalMenuParent=menuToggle.parentElement;
+    function syncMenuPlacement(){
+      if(window.innerWidth<=760){
+        if(menuToggle.parentElement!==document.body)document.body.appendChild(menuToggle);
+      }else if(menuToggle.parentElement!==originalMenuParent){
+        originalMenuParent.insertBefore(menuToggle,navLinks);
+      }
+    }
+    syncMenuPlacement();
+    window.addEventListener("resize",syncMenuPlacement);
+    var backdrop=document.querySelector(".mobile-nav-backdrop");
+    if(!backdrop){
+      backdrop=document.createElement("button");
+      backdrop.type="button";
+      backdrop.className="mobile-nav-backdrop";
+      backdrop.setAttribute("aria-label","إغلاق قائمة التنقل");
+      backdrop.setAttribute("tabindex","-1");
+      document.body.appendChild(backdrop);
+    }
+    var extraBackdrops=document.querySelectorAll(".mobile-nav-backdrop");
+    for(var backdropIndex=1;backdropIndex<extraBackdrops.length;backdropIndex++){
+      extraBackdrops[backdropIndex].remove();
+    }
+
+    function syncBackdrop(){
+      var open=window.innerWidth<=760&&navLinks.classList.contains("is-expanded");
+      backdrop.classList.toggle("is-open",open);
+      document.body.classList.toggle("mobile-nav-open",open);
+    }
+    backdrop.addEventListener("click",function(){
+      navLinks.classList.remove("is-expanded");
+      menuToggle.setAttribute("aria-expanded","false");
+      menuToggle.setAttribute("aria-label","فتح قائمة التنقل");
+      syncBackdrop();
+      menuToggle.focus();
+    });
+    menuToggle.addEventListener("click",function(){window.setTimeout(syncBackdrop,0);});
+    var observer=new MutationObserver(syncBackdrop);
+    observer.observe(navLinks,{attributes:true,attributeFilter:["class"]});
+    window.addEventListener("resize",syncBackdrop);
+    navLinks.querySelectorAll("a").forEach(function(link){
+      link.addEventListener("click",function(){
+        if(window.innerWidth<=760){
+          navLinks.classList.remove("is-expanded");
+          menuToggle.setAttribute("aria-expanded","false");
+          syncBackdrop();
+        }
+      });
+    });
+    document.addEventListener("keydown",function(event){
+      if(event.key==="Escape"&&window.innerWidth<=760&&navLinks.classList.contains("is-expanded")){
+        navLinks.classList.remove("is-expanded");
+        menuToggle.setAttribute("aria-expanded","false");
+        menuToggle.setAttribute("aria-label","فتح قائمة التنقل");
+        syncBackdrop();
+        menuToggle.focus();
+      }
+    });
+    syncBackdrop();
+  }
+
   var actions=document.querySelector(".page-navigation-actions");
   if(!actions){
     actions=document.createElement("div");

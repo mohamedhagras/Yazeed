@@ -14,13 +14,14 @@
 </head>
 <body class="content-page-body radio-page">
 <nav class="motion-nav" aria-label="التنقل الرئيسي">
+  <button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-label="فتح قائمة التنقل" aria-expanded="false" aria-controls="primaryNavLinks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="motion-links" id="primaryNavLinks">
     <button class="theme" id="theme" type="button" aria-label="تبديل الوضع الداكن أو الفاتح" title="تبديل الوضع"></button>
-    <button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-label="فتح قائمة التنقل" aria-expanded="false" aria-controls="primaryNavLinks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <a href="index.html#home"><span class="nav-label">الرئيسية</span></a>
     <a href="reels.html"><span class="nav-label">ريل</span></a>
     <a href="posts.html"><span class="nav-label">المنشورات</span></a>
     <a href="hadith.html"><span class="nav-label">الأحاديث</span></a>
+    <a href="adhkar.html"><span class="nav-label">الأذكار</span></a>
     <a href="quran.html"><span class="nav-label">المصحف</span></a>
     <a href="data-analysis.html"><span class="nav-label">تحليل البيانات</span></a>
     <a href="radio.html" class="active" aria-current="page"><span class="nav-label">الإذاعة</span></a>
@@ -57,38 +58,93 @@
     </div>
   </section>
 
-  <section class="radio-station-section" aria-labelledby="radioStationsTitle">
+  <section class="radio-station-section radio-curated-stations" aria-labelledby="radioCuratedTitle">
     <div class="radio-section-title">
       <span class="daily-content-mark" aria-hidden="true">۞</span>
-      <h2 id="radioStationsTitle">اختر محطتك</h2>
+      <h2 id="radioCuratedTitle">بثوث مختارة</h2>
     </div>
-    <div class="radio-station-grid">
-      <article class="radio-station-card" style="--station-hue: 147">
-        <span class="radio-card-icon" aria-hidden="true">📖</span>
-        <span class="radio-card-tag">مصر</span>
-        <h3>إذاعة القرآن الكريم</h3>
-        <button class="radio-card-action" type="button" data-transcription-station="egypt" data-station-name="إذاعة القرآن الكريم - مصر" data-station-src="https://radio.xecod.com/station/quran-cairo">استمع الآن</button>
-      </article>
-      <article class="radio-station-card" style="--station-hue: 39">
-        <span class="radio-card-icon" aria-hidden="true">🕋</span>
-        <span class="radio-card-tag">مكة المكرمة</span>
-        <h3>إذاعة القرآن الكريم</h3>
-        <button class="radio-card-action" type="button" data-audio-reactive="true" data-transcription-station="makkah" data-station-name="إذاعة القرآن الكريم - مكة" data-station-src="https://edge.mixlr.com/channel/rwumx">استمع الآن</button>
-      </article>
-      <article class="radio-station-card radio-sunnah-card" style="--station-hue: 189">
-        <span class="radio-card-icon" aria-hidden="true">🕌</span>
-        <span class="radio-card-tag">المدينة المنورة · السعودية</span>
-        <h3>قناة السنة النبوية</h3>
-        <button class="radio-card-action" id="playSunnah" type="button" data-station-name="قناة السنة النبوية">فتح البث الرسمي</button>
-        <a class="radio-official-link" href="https://saudiatv.sba.sa/Channel-%D9%82%D9%86%D8%A7%D8%A9-%D8%A7%D9%84%D8%B3%D9%86%D8%A9-%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%8A%D8%A9-5" target="_blank" rel="noopener noreferrer">فتح موقع هيئة الإذاعة والتلفزيون ↗</a>
-      </article>
-      <article class="radio-station-card" style="--station-hue: 266">
-        <span class="radio-card-icon" aria-hidden="true">✨</span>
-        <span class="radio-card-tag">قصص إيمانية</span>
-        <h3>قصص الأنبياء</h3>
-        <button class="radio-card-action" type="button" data-transcription-station="stories" data-station-name="قصص الأنبياء" data-station-src="https://backup.qurango.net/radio/alanbiya">استمع الآن</button>
-      </article>
+
+    <div class="radio-station-groups">
+      <section class="radio-station-group" aria-labelledby="radioQuranTitle">
+        <h3 class="radio-station-group-title" id="radioQuranTitle">القرآن الكريم</h3>
+        <div class="radio-station-grid radio-curated-grid">
+          <article class="radio-station-card" style="--station-hue: 147">
+            <span class="radio-card-icon" aria-hidden="true">📖</span>
+            <span class="radio-card-tag">مصر</span>
+            <h3>إذاعة القرآن الكريم</h3>
+            <button class="radio-card-action" type="button" data-transcription-station="egypt" data-station-name="إذاعة القرآن الكريم - مصر" data-station-src="https://radio.xecod.com/station/quran-cairo">استمع الآن</button>
+          </article>
+          <article class="radio-station-card" style="--station-hue: 39">
+            <span class="radio-card-icon" aria-hidden="true">🕋</span>
+            <span class="radio-card-tag">مكة المكرمة</span>
+            <h3>إذاعة القرآن الكريم</h3>
+            <button class="radio-card-action" type="button" data-audio-reactive="true" data-transcription-station="makkah" data-station-name="إذاعة القرآن الكريم - مكة" data-station-src="https://edge.mixlr.com/channel/rwumx">استمع الآن</button>
+          </article>
+          <article class="radio-station-card" style="--station-hue: 224">
+            <span class="radio-card-icon" aria-hidden="true">📖</span>
+            <span class="radio-card-tag">تلاوات قرآنية</span>
+            <h3>تلاوات خاشعة</h3>
+            <button class="radio-card-action" type="button" data-station-name="تلاوات خاشعة" data-station-src="https://qurango.net/radio/salma">استمع الآن</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="radio-station-group" aria-labelledby="radioHadithTitle">
+        <h3 class="radio-station-group-title" id="radioHadithTitle">حديث وعلوم شرعية</h3>
+        <div class="radio-station-grid radio-curated-grid">
+          <article class="radio-station-card radio-sunnah-card" style="--station-hue: 189">
+            <span class="radio-card-icon" aria-hidden="true">🕌</span>
+            <span class="radio-card-tag">المدينة المنورة · السعودية</span>
+            <h3>قناة السنة النبوية</h3>
+            <button class="radio-card-action" id="playSunnah" type="button" data-station-name="قناة السنة النبوية">فتح البث الرسمي</button>
+            <a class="radio-official-link" href="https://saudiatv.sba.sa/Channel-%D9%82%D9%86%D8%A7%D8%A9-%D8%A7%D9%84%D8%B3%D9%86%D8%A9-%D8%A7%D9%84%D9%86%D8%A8%D9%88%D9%8A%D8%A9-5" target="_blank" rel="noopener noreferrer">فتح موقع هيئة الإذاعة والتلفزيون ↗</a>
+          </article>
+          <article class="radio-station-card" style="--station-hue: 147">
+            <span class="radio-card-icon" aria-hidden="true">📚</span>
+            <span class="radio-card-tag">حديث نبوي</span>
+            <h3>رياض الصالحين</h3>
+            <button class="radio-card-action" type="button" data-station-name="رياض الصالحين" data-station-src="https://qurango.net/radio/riyad">استمع الآن</button>
+          </article>
+          <article class="radio-station-card" style="--station-hue: 79">
+            <span class="radio-card-icon" aria-hidden="true">🌿</span>
+            <span class="radio-card-tag">علوم شرعية</span>
+            <h3>الرقية الشرعية</h3>
+            <button class="radio-card-action" type="button" data-station-name="الرقية الشرعية" data-station-src="https://qurango.net/radio/roqiah">استمع الآن</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="radio-station-group" aria-labelledby="radioStoriesTitle">
+        <h3 class="radio-station-group-title" id="radioStoriesTitle">قصص وسيرة</h3>
+        <div class="radio-station-grid radio-curated-grid">
+          <article class="radio-station-card" style="--station-hue: 266">
+            <span class="radio-card-icon" aria-hidden="true">👥</span>
+            <span class="radio-card-tag">قصص الصحابة</span>
+            <h3>صور من حياة الصحابة</h3>
+            <button class="radio-card-action" type="button" data-station-name="صور من حياة الصحابة" data-station-src="https://qurango.net/radio/sahabah">استمع الآن</button>
+          </article>
+          <article class="radio-station-card" style="--station-hue: 292">
+            <span class="radio-card-icon" aria-hidden="true">✨</span>
+            <span class="radio-card-tag">قصص الأنبياء</span>
+            <h3>قصص الأنبياء</h3>
+            <button class="radio-card-action" type="button" data-transcription-station="stories" data-station-name="قصص الأنبياء" data-station-src="https://backup.qurango.net/radio/alanbiya">استمع الآن</button>
+          </article>
+          <article class="radio-station-card" style="--station-hue: 32">
+            <span class="radio-card-icon" aria-hidden="true">📜</span>
+            <span class="radio-card-tag">سيرة نبوية</span>
+            <h3>المختصر في السيرة النبوية</h3>
+            <button class="radio-card-action" type="button" data-station-name="المختصر في السيرة النبوية" data-station-src="https://qurango.net/radio/almukhtasar_fi_alsiyra">استمع الآن</button>
+          </article>
+          <article class="radio-station-card" style="--station-hue: 198">
+            <span class="radio-card-icon" aria-hidden="true">🕌</span>
+            <span class="radio-card-tag">400 حلقة عن السيرة</span>
+            <h3>في ظلال السيرة النبوية</h3>
+            <button class="radio-card-action" type="button" data-station-name="في ظلال السيرة النبوية" data-station-src="https://qurango.net/radio/fi_zilal_alsiyra">استمع الآن</button>
+          </article>
+        </div>
+      </section>
     </div>
+    <a class="radio-official-link" href="https://quran-station.com/ar" target="_blank" rel="noopener noreferrer">مصدر البثوث: Quran Station ↗</a>
   </section>
 
   <section class="radio-station-section" aria-labelledby="radioRecitersTitle">

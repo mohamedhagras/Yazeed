@@ -12,7 +12,7 @@
   var libraryStatus=document.getElementById("contentLibraryStatus");
   if(!pageConfig||!list||!searchInput||!categorySelect||!favoritesButton||!libraryStatus)return;
   var cards=[],favorites=new Set(),showFavoritesOnly=false,storageWarning="";
-  var favoritesStorageKey="wa-tazawwadu-favorites-v1";
+  var favoritesStorageKey="tazawwadu-favorites-v1";
 
   function setLibraryStatus(message,isError){
     libraryStatus.textContent=message||"";
@@ -128,7 +128,7 @@
       setMenuExpanded(menuToggle.getAttribute("aria-expanded")!=="true");
     });
     document.addEventListener("pointerdown",function(event){
-      if(window.innerWidth<=760&&menuToggle.getAttribute("aria-expanded")==="true"&&!nav.contains(event.target))setMenuExpanded(false);
+      if(window.innerWidth<=760&&menuToggle.getAttribute("aria-expanded")==="true"&&!nav.contains(event.target)&&!event.target.closest("#navMenuToggle,.mobile-nav-backdrop"))setMenuExpanded(false);
     });
     navLinks.addEventListener("keydown",function(event){
       if(event.key==="Escape"&&menuToggle.getAttribute("aria-expanded")==="true"){
@@ -267,8 +267,16 @@
     list.replaceChildren();
     var items=window.YAZEED_CONTENT&&Array.isArray(window.YAZEED_CONTENT[pageType])?window.YAZEED_CONTENT[pageType]:[];
     if(!items.length){addText(list,"p","content-empty",pageConfig.empty);applyFilters();return;}
-    var categories=Array.from(new Set(items.map(function(item){return item&&typeof item.category==="string"?item.category.trim():"";}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b,"ar");});
-    if(items.some(function(item){return item&&typeof item==="object"&&!String(item.category||"").trim();}))categories.push("غير مصنّف");
+    function classifyItem(item){
+      if(item.category&&String(item.category).trim())return String(item.category).trim();
+      var text=[item.title,item.description,item.text,item.body,item.source].filter(Boolean).join(" ");
+      if(/تلاو|قرآن|صوت|قارئ/.test(text))return "تلاوات";
+      if(/صحاب|سيرة|الإمام|نبي/.test(text))return "السيرة";
+      if(/ربنا|دعاء|اللهم/.test(text))return "أدعية";
+      if(/الموت|قلب|أمة|صبر|ذكر|حياة/.test(text))return "تدبر";
+      return "غير مصنّف";
+    }
+    var categories=Array.from(new Set(items.map(function(item){return item&&typeof item==="object"?classifyItem(item):"";}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b,"ar");});
     categories.forEach(function(category){
       var option=document.createElement("option");
       option.value=category;
@@ -290,7 +298,7 @@
       favoriteButton.textContent=favorites.has(key)?"إزالة من المفضّلة":"إضافة للمفضّلة";
       favoriteButton.addEventListener("click",function(){toggleFavorite(entry,favoriteButton);});
       card.appendChild(favoriteButton);
-      var category=item.category||"غير مصنّف";
+      var category=classifyItem(item);
       if(item.category)addText(card,"span","content-category",category);
       list.appendChild(card);
       var searchText=[item.title,item.text,item.body,item.description,item.explanation,item.source,category].filter(Boolean).join(" ").toLocaleLowerCase();

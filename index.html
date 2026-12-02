@@ -13,6 +13,9 @@
 <body>
 
 <nav class="motion-nav" aria-label="التنقل الرئيسي">
+  <button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-label="فتح قائمة التنقل" aria-expanded="false" aria-controls="primaryNavLinks">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
   <div class="motion-nav-info">
     <section class="weather-mini" id="weatherMini" aria-label="طقس اليوم">
       <div class="weather-mini-head"><span class="weather-mini-title">🌤️ طقس اليوم</span><span class="weather-mini-status" id="weatherStatus">جارٍ تحميل الطقس…</span></div>
@@ -22,9 +25,6 @@
   </div>
   <div class="motion-links" id="primaryNavLinks">
     <button class="theme" id="theme" type="button" aria-label="تبديل الوضع الداكن أو الفاتح" title="تبديل الوضع"></button>
-    <button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-label="فتح قائمة التنقل" aria-expanded="false" aria-controls="primaryNavLinks">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
     <a href="#home" class="active"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v10.5h-6v-6h-5v6h-6z"/></svg><span class="nav-label">الرئيسية</span></a>
     <div class="calendar-nav-dropdown">
       <button class="calendar-nav-toggle" id="calendarMenuToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="calendarMenu">

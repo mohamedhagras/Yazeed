@@ -546,9 +546,9 @@
   function css(n){return getComputedStyle(root).getPropertyValue(n).trim();}
   var shareStyle=$("shareStyle"),shareSize=$("shareSize");
   try{var savedShareStyle=localStorage.getItem("ramadan-share-style");if(savedShareStyle&&["classic","night","light"].indexOf(savedShareStyle)>=0)shareStyle.value=savedShareStyle;}catch(e){}
-  try{var savedShareSize=localStorage.getItem("yazeed-share-size");if(savedShareSize&&["vertical","square"].indexOf(savedShareSize)>=0)shareSize.value=savedShareSize;}catch(e){}
+  try{var savedShareSize=localStorage.getItem("tazawwadu-share-size")||localStorage.getItem("yazeed-share-size");if(savedShareSize&&["vertical","square"].indexOf(savedShareSize)>=0)shareSize.value=savedShareSize;}catch(e){}
   shareStyle.addEventListener("change",function(){try{localStorage.setItem("ramadan-share-style",shareStyle.value);}catch(e){}});
-  shareSize.addEventListener("change",function(){try{localStorage.setItem("yazeed-share-size",shareSize.value);}catch(e){showFloatingToast("تعذر حفظ المقاس","سيعمل الاختيار الحالي حتى إغلاق الصفحة.");}});
+  shareSize.addEventListener("change",function(){try{localStorage.setItem("tazawwadu-share-size",shareSize.value);localStorage.removeItem("yazeed-share-size");}catch(e){showFloatingToast("تعذر حفظ المقاس","سيعمل الاختيار الحالي حتى إغلاق الصفحة.");}});
   var capturePopover=$("captureStylePopover"),captureAction=null,currentShareCanvas=null;
   function imagePalette(){
     return shareStyle.value==="night"?{bg2:"#263329",bg:"#111A14",ink:"#F7F0DE",accent:"#D6B96D",muted:"#D1C8B2"}:
@@ -867,10 +867,28 @@
   if (!nav) return;
   var links = Array.prototype.slice.call(nav.querySelectorAll('.motion-links a, .calendar-nav-toggle'));
   var navLinks=nav.querySelector('.motion-links'),navMenuToggle=document.getElementById('navMenuToggle');
+  var mobileNavBackdrop=document.querySelector('.mobile-nav-backdrop');
+  if(!mobileNavBackdrop){
+    mobileNavBackdrop=document.createElement('button');
+    mobileNavBackdrop.type='button';
+    mobileNavBackdrop.className='mobile-nav-backdrop';
+    mobileNavBackdrop.setAttribute('aria-label','إغلاق قائمة التنقل');
+    mobileNavBackdrop.setAttribute('tabindex','-1');
+    document.body.appendChild(mobileNavBackdrop);
+  }
+  function syncMobileNavBackdrop(){
+    var open=window.innerWidth<=760&&navLinks.classList.contains('is-expanded');
+    mobileNavBackdrop.classList.toggle('is-open',open);
+    document.body.classList.toggle('mobile-nav-open',open);
+  }
+  mobileNavBackdrop.addEventListener('click',function(){
+    setMobileNavExpanded(false,true);
+  });
   function setMobileNavExpanded(expanded,restoreFocus){
     navLinks.classList.toggle('is-expanded',expanded);
     navMenuToggle.setAttribute('aria-expanded',String(expanded));
     navMenuToggle.setAttribute('aria-label',expanded?'إغلاق قائمة التنقل':'فتح قائمة التنقل');
+    syncMobileNavBackdrop();
     if(restoreFocus)navMenuToggle.focus();
   }
   var navGroups=Array.prototype.slice.call(navLinks.querySelectorAll('.nav-group'));
@@ -901,7 +919,7 @@
   });
   document.addEventListener('pointerdown',function(event){
     if(window.innerWidth>760||navMenuToggle.getAttribute('aria-expanded')!=='true')return;
-    if(nav.contains(event.target)||event.target.closest('.calendar-nav-menu,.radio-nav-menu'))return;
+    if(nav.contains(event.target)||event.target.closest('#navMenuToggle,.mobile-nav-backdrop,.calendar-nav-menu,.radio-nav-menu'))return;
     setMobileNavExpanded(false);
   });
   navLinks.addEventListener('keydown',function(event){

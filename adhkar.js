@@ -210,7 +210,7 @@
     return true;
   }
   function storageKey(){
-    return "yazeed-adhkar-"+activeDate+"-"+period;
+    return "tazawwadu-adhkar-"+activeDate+"-"+period;
   }
   function setStorageMessage(message,isError){
     storageStatus.textContent=message;
@@ -218,7 +218,17 @@
   }
   function readProgress(){
     try{
-      var saved=JSON.parse(localStorage.getItem(storageKey())||"{}");
+      var newKey=storageKey();
+      var savedValue=localStorage.getItem(newKey);
+      var oldKey="yazeed-adhkar-"+activeDate+"-"+period;
+      if(savedValue===null){
+        savedValue=localStorage.getItem(oldKey);
+        if(savedValue!==null){
+          localStorage.setItem(newKey,savedValue);
+          localStorage.removeItem(oldKey);
+        }
+      }
+      var saved=JSON.parse(savedValue||"{}");
       if(Array.isArray(saved)){
         return originalEntries[period].reduce(function(result,entry,index){
           var count=saved[index];
@@ -388,7 +398,7 @@
     setMenuExpanded(menuToggle.getAttribute("aria-expanded")!=="true");
   });
   document.addEventListener("pointerdown",function(event){
-    if(window.innerWidth<=760&&menuToggle.getAttribute("aria-expanded")==="true"&&!nav.contains(event.target))setMenuExpanded(false);
+    if(window.innerWidth<=760&&menuToggle.getAttribute("aria-expanded")==="true"&&!nav.contains(event.target)&&!event.target.closest("#navMenuToggle,.mobile-nav-backdrop"))setMenuExpanded(false);
   });
   navLinks.addEventListener("keydown",function(event){
     if(event.key==="Escape"&&menuToggle.getAttribute("aria-expanded")==="true"){

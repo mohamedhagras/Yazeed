@@ -133,7 +133,6 @@ body.content-page-body{
   .content-page-main{width:100%}
   .content-page-heading{border-radius:22px}
   .content-page-layout{grid-template-columns:minmax(0,1fr)}
-  .content-page-body .motion-links.is-expanded{max-height:440px}
 }
 @media(max-width:480px){
   .content-page-body{padding-inline:10px}

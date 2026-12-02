@@ -26,7 +26,14 @@
   var floatingToken="";
   var floatingChannel=null;
 
-  if("BroadcastChannel" in window)floatingChannel=new BroadcastChannel("yazeed-radio-player");
+  var savedVolume=0.8;
+  try{
+    var storedVolume=Number(localStorage.getItem("tazawwadu-radio-volume"));
+    if(Number.isFinite(storedVolume))savedVolume=Math.max(0,Math.min(1,storedVolume));
+  }catch(error){}
+  volume.value=String(savedVolume);
+  audio.volume=savedVolume;
+  if("BroadcastChannel" in window)floatingChannel=new BroadcastChannel("tazawwadu-radio-player");
 
   function getReactiveAudio(){
     if(!reactiveAudio){
@@ -176,7 +183,7 @@
   }
   if(floatingChannel)floatingChannel.addEventListener("message",function(event){handleFloatingPlayerMessage(event.data);});
   window.addEventListener("message",function(event){
-    if(event.source===floatingWindow&&event.data&&event.data.channel==="yazeed-radio-player"){
+    if(event.source===floatingWindow&&event.data&&event.data.channel==="tazawwadu-radio-player"){
       handleFloatingPlayerMessage(event.data);
     }
   });
@@ -192,7 +199,7 @@
     playerUrl.searchParams.set("station",nowPlaying.textContent);
     playerUrl.searchParams.set("token",floatingToken);
     playerUrl.searchParams.set("volume",String(activeAudio.volume));
-    floatingWindow=window.open(playerUrl.href,"yazeedRadioPlayer","popup=yes,width=380,height=260,resizable=yes");
+    floatingWindow=window.open(playerUrl.href,"tazawwaduRadioPlayer","popup=yes,width=380,height=260,resizable=yes");
     if(!floatingWindow){
       status.textContent="سمح بفتح النوافذ المنبثقة لفتح المشغل العائم.";
       return;
@@ -384,6 +391,7 @@
   volume.addEventListener("input",function(){
     audio.volume=Number(volume.value);
     if(reactiveAudio)reactiveAudio.volume=Number(volume.value);
+    try{localStorage.setItem("tazawwadu-radio-volume",String(Number(volume.value)));}catch(error){}
   });
   audio.volume=Number(volume.value);
   function bindAudioEvents(player){
@@ -443,7 +451,7 @@
   }
   menuToggle.addEventListener("click",function(){setMenuExpanded(menuToggle.getAttribute("aria-expanded")!=="true");});
   document.addEventListener("pointerdown",function(event){
-    if(window.innerWidth<=760&&menuToggle.getAttribute("aria-expanded")==="true"&&!nav.contains(event.target))setMenuExpanded(false);
+    if(window.innerWidth<=760&&menuToggle.getAttribute("aria-expanded")==="true"&&!nav.contains(event.target)&&!event.target.closest("#navMenuToggle,.mobile-nav-backdrop"))setMenuExpanded(false);
   });
   navLinks.addEventListener("keydown",function(event){
     if(event.key==="Escape"&&menuToggle.getAttribute("aria-expanded")==="true"){

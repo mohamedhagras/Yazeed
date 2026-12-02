@@ -763,7 +763,7 @@
       first=Math.imul(first^code,16777619);
       second=Math.imul(second^code,3266489917);
     }
-    return "yazeed-dashboard-v1-"+(first>>>0).toString(36)+"-"+(second>>>0).toString(36);
+    return "tazawwadu-dashboard-v1-"+(first>>>0).toString(36)+"-"+(second>>>0).toString(36);
   }
   function validDashboardIndex(value,allowedTypes){
     return Number.isInteger(value)&&value>=0&&value<currentHeaders.length&&allowedTypes.indexOf(currentTypes[value])!==-1;
