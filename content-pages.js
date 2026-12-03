@@ -14,6 +14,9 @@
   var cards=[],favorites=new Set(),showFavoritesOnly=false,storageWarning="";
   var favoritesStorageKey="tazawwadu-favorites-v1";
 
+  function normalizeSearch(value){
+    return String(value||"").toLocaleLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
+  }
   function setLibraryStatus(message,isError){
     libraryStatus.textContent=message||"";
     libraryStatus.classList.toggle("is-error",Boolean(isError));
@@ -32,7 +35,7 @@
     return pageType+":"+String(identity||index);
   }
   function applyFilters(){
-    var query=searchInput.value.trim().toLocaleLowerCase();
+    var query=normalizeSearch(searchInput.value);
     var category=categorySelect.value;
     var visibleCount=0;
     cards.forEach(function(entry){
@@ -259,7 +262,8 @@
   function renderHadith(item,card){
     addText(card,"h2","content-card-title","حديث نبوي");
     addText(card,"blockquote","hadith-text",item.text||item.body||"");
-    addText(card,"p","hadith-source",item.source||"");
+    if(item.source)addText(card,"p","hadith-source","المصدر والتخريج: "+item.source);
+    if(item.grade||item.authenticity)addText(card,"p","hadith-grade","درجة الحديث: "+(item.grade||item.authenticity));
     if(item.explanation)addText(card,"p","content-card-description",item.explanation);
     if(item.publishedAt)addText(card,"time","content-card-date",formatDate(item.publishedAt));
   }
@@ -301,7 +305,7 @@
       var category=classifyItem(item);
       if(item.category)addText(card,"span","content-category",category);
       list.appendChild(card);
-      var searchText=[item.title,item.text,item.body,item.description,item.explanation,item.source,category].filter(Boolean).join(" ").toLocaleLowerCase();
+      var searchText=normalizeSearch([item.title,item.text,item.body,item.description,item.explanation,item.source,category].filter(Boolean).join(" "));
       var entry={card:card,key:key,category:category,searchText:searchText};
       cards.push(entry);
     });
@@ -311,5 +315,6 @@
     if(!cards.length)addText(list,"p","content-empty",pageConfig.empty);
     applyFilters();
   }
+  searchInput.value=new URLSearchParams(window.location.search).get("q")||"";
   render();
 })();

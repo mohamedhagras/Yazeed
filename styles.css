@@ -1152,7 +1152,8 @@ main {
 .reader-page-button{min-width:66px;min-height:38px;padding:7px 12px}
 .reader-page-button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
 .reader-page-label{margin:8px auto 12px;color:var(--accent);font-weight:700}
-.quran-page.reader-quran-page{height:auto;max-height:none;min-height:0;overflow:visible;padding:clamp(20px,4vw,42px);line-height:2.35;text-align:justify}
+.quran-page.reader-quran-page{height:auto;max-height:none;min-height:0;overflow:visible;padding:clamp(20px,4vw,42px);font-size:var(--reader-font-size,26px);line-height:2.35;text-align:justify}
+.reader-display-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px auto;color:var(--muted);font-size:12px}
 .reader-surah-heading{margin:16px auto 8px;padding:6px 12px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:999px;color:var(--accent);font-family:"Reem Kufi","Readex Pro",sans-serif;font-size:clamp(16px,2.4vw,22px);text-align:center}
 .reader-status{min-height:1.5em;margin-top:8px;color:var(--muted);font-size:12px;text-align:center}
 @media(max-width:520px){.reader-controls{gap:7px}.reader-select{max-width:calc(100vw - 150px);flex:1 1 155px}.reader-select-label{font-size:11px}.reader-page-input{width:68px}.reader-page-button{min-width:58px}.reader-quran-page{padding:18px 14px;line-height:2.2}}
@@ -1617,6 +1618,9 @@ main {
 .adhkar-content{display:grid;gap:16px}
 .adhkar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .adhkar-tabs{display:flex;gap:8px;padding:5px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--bg2) 85%,transparent)}
+.adhkar-search-label{display:grid;gap:5px;min-width:min(100%,240px);color:var(--muted);font-size:11px}
+.adhkar-search-label input{min-height:40px;padding:8px 11px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--ink);font:inherit;font-size:12px}
+.adhkar-search-status{min-height:1.5em;margin:0;color:var(--muted);font-size:11px}
 .adhkar-tab{min-height:42px;padding:8px 18px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:14px}
 .adhkar-tab[aria-selected="true"]{background:var(--accent);color:var(--bg2);font-weight:600}
 .adhkar-date{color:var(--muted);font-size:13px}

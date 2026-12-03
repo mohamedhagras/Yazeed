@@ -31,6 +31,10 @@
 .radio-player-status{flex:1 1 100%;min-height:0;color:var(--muted);font-size:11px;line-height:1.25}
 .radio-station-section{margin:0 0 24px}
 .radio-station-groups{display:grid;gap:24px}
+.radio-category-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:-4px 0 22px}
+.radio-category-nav a{min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg2);color:var(--ink);font-size:12px;text-decoration:none}
+.radio-category-nav a:hover,.radio-category-nav a:focus-visible{border-color:var(--accent);color:var(--accent)}
+.radio-station-group{scroll-margin-top:24px}
 .radio-station-group-title{margin:0 0 12px;color:var(--ink);font-family:"Reem Kufi","Readex Pro",sans-serif;font-size:clamp(16px,2.4vw,20px);text-align:center}
 .radio-station-grid.radio-curated-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),360px));justify-content:center;justify-items:center;gap:16px}
 .radio-curated-grid .radio-station-card{width:100%}

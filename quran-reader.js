@@ -6,9 +6,26 @@
   var surahSelect=document.getElementById("readerSurahSelect");
   var previousButton=document.getElementById("readerPrevious");
   var nextButton=document.getElementById("readerNext");
+  var fontIncrease=document.getElementById("readerFontIncrease");
+  var fontDecrease=document.getElementById("readerFontDecrease");
+  var fontReset=document.getElementById("readerFontReset");
   if(!pageInput||!pageLabel||!pageText||!status||!surahSelect||!previousButton||!nextButton)return;
 
   function toArabicDigits(value){return Number(value).toLocaleString("ar-EG");}
+  var readerFontSize=26;
+  try{
+    var savedFont=Number(localStorage.getItem("tazawwadu-quran-font-size"));
+    if(Number.isFinite(savedFont)&&savedFont>=20&&savedFont<=40)readerFontSize=savedFont;
+  }catch(error){}
+  function applyFontSize(){
+    pageText.style.setProperty("--reader-font-size",readerFontSize+"px");
+    try{localStorage.setItem("tazawwadu-quran-font-size",String(readerFontSize));}catch(error){}
+  }
+  applyFontSize();
+  if(fontIncrease)fontIncrease.addEventListener("click",function(){readerFontSize=Math.min(40,readerFontSize+2);applyFontSize();});
+  if(fontDecrease)fontDecrease.addEventListener("click",function(){readerFontSize=Math.max(20,readerFontSize-2);applyFontSize();});
+  if(fontReset)fontReset.addEventListener("click",function(){readerFontSize=26;applyFontSize();});
+
   var requestId=0;
   function loadPage(value){
     var page=Number(value);
@@ -55,6 +72,9 @@
         pageText.replaceChildren(fragment);
         if(firstSurah&&surahSelect.querySelector('option[value="'+firstSurah.number+'"]'))surahSelect.value=String(firstSurah.number);
         status.textContent=payload.data.ayahs[0].surah.name;
+        try{localStorage.setItem("tazawwadu-quran-page",String(page));}catch(error){
+          status.textContent+=" · تعذّر حفظ موضع القراءة على هذا الجهاز.";
+        }
       })
       .catch(function(){
         if(currentRequest!==requestId)return;
@@ -117,7 +137,14 @@
       surahSelect.appendChild(option);
       status.textContent="تعذّر تحميل قائمة السور.";
     });
-  loadPage(1);
+  var initialPage=1;
+  try{
+    var savedPage=Number(localStorage.getItem("tazawwadu-quran-page"));
+    if(Number.isInteger(savedPage)&&savedPage>=1&&savedPage<=604)initialPage=savedPage;
+  }catch(error){}
+  var requestedPage=Number(new URLSearchParams(window.location.search).get("page"));
+  if(Number.isInteger(requestedPage)&&requestedPage>=1&&requestedPage<=604)initialPage=requestedPage;
+  loadPage(initialPage);
 
   var themeButton=document.getElementById("theme");
   var root=document.documentElement;

@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Readex+Pro:wght@300;400;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="site-tools.css">
 </head>
 <body>
 
@@ -155,6 +156,14 @@
         <span class="home-adhkar-action">ابدأ الأذكار <span aria-hidden="true">←</span></span>
       </a>
     </div>
+  </section>
+  <section class="home-quran-resume" id="homeQuranResume" aria-label="متابعة قراءة القرآن" hidden>
+    <div>
+      <span class="home-quran-resume-kicker">متابعة القراءة</span>
+      <h2>أكمل من حيث توقفت</h2>
+      <p id="homeQuranResumePage"></p>
+    </div>
+    <a class="home-quran-resume-link" id="homeQuranResumeLink" href="quran.html">متابعة المصحف</a>
   </section>
   <section class="personal-panels" aria-label="المحتوى اليومي">
     <section class="daily-content-section" id="daily-content" aria-label="المحتوى اليومي">
@@ -305,5 +314,7 @@
 <div class="floating-toast" id="floatingToast" role="status" aria-live="polite"><strong></strong><p></p></div>
 <script src="script.js"></script>
 <script src="scroll-navigation.js"></script>
+<script src="content-data.js"></script>
+<script src="site-tools.js"></script>
 </body>
 </html>

@@ -7,6 +7,7 @@
   var status=document.getElementById("radioStatus");
   var playPause=document.getElementById("radioPlayPause");
   var stopButton=document.getElementById("radioStop");
+  var lastStationButton=document.getElementById("radioLastStation");
   var floatingPlayerButton=document.getElementById("radioFloatingPlayer");
   var volume=document.getElementById("radioVolume");
   var transcript=document.getElementById("radioTranscript");
@@ -25,12 +26,34 @@
   var floatingWindow=null;
   var floatingToken="";
   var floatingChannel=null;
+  var savedStation=null;
 
   var savedVolume=0.8;
   try{
     var storedVolume=Number(localStorage.getItem("tazawwadu-radio-volume"));
     if(Number.isFinite(storedVolume))savedVolume=Math.max(0,Math.min(1,storedVolume));
   }catch(error){}
+  try{
+    var storedStation=JSON.parse(localStorage.getItem("tazawwadu-radio-last-station")||"null");
+    if(storedStation&&typeof storedStation.src==="string"&&typeof storedStation.name==="string")savedStation=storedStation;
+  }catch(error){
+    status.textContent="تعذّر استعادة آخر محطة محفوظة.";
+  }
+  function updateLastStationButton(){
+    if(!lastStationButton)return;
+    lastStationButton.hidden=!savedStation;
+    if(savedStation)lastStationButton.textContent="استعادة آخر بث: "+savedStation.name;
+  }
+  function saveLastStation(source,name){
+    savedStation={src:source,name:name};
+    updateLastStationButton();
+    try{
+      localStorage.setItem("tazawwadu-radio-last-station",JSON.stringify(savedStation));
+    }catch(error){
+      status.textContent="يعمل البث، لكن تعذّر حفظ آخر محطة على هذا الجهاز.";
+    }
+  }
+  updateLastStationButton();
   volume.value=String(savedVolume);
   audio.volume=savedVolume;
   if("BroadcastChannel" in window)floatingChannel=new BroadcastChannel("tazawwadu-radio-player");
@@ -246,6 +269,7 @@
     sunnahPlayer.hidden=true;
     activeKind="audio";
     nowPlaying.textContent=button.getAttribute("data-station-name");
+    saveLastStation(source,nowPlaying.textContent);
     status.textContent="جارٍ الاتصال بالمحطة…";
     setSelectedCard(button.closest(".radio-station-card"));
     nextAudio.src=source;
@@ -377,6 +401,17 @@
       }
       playAudioStation(button);
     });
+  });
+  if(lastStationButton)lastStationButton.addEventListener("click",function(){
+    if(!savedStation)return;
+    var stationButton=Array.prototype.find.call(document.querySelectorAll("[data-station-src]"),function(button){
+      return button.getAttribute("data-station-src")===savedStation.src;
+    });
+    if(!stationButton){
+      status.textContent="المحطة المحفوظة غير موجودة في هذه النسخة من صفحة الإذاعة.";
+      return;
+    }
+    stationButton.click();
   });
   document.getElementById("playSunnah").addEventListener("click",openSunnah);
   document.getElementById("closeSunnahPlayer").addEventListener("click",stopAll);

@@ -121,6 +121,7 @@ body.content-page-body{
 .post-copy{font-size:14px;line-height:2}
 .hadith-text{margin:12px 0;padding:16px;border-inline-start:3px solid var(--accent);border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,var(--bg));font-family:"Amiri","Readex Pro",serif;font-size:22px;line-height:2.1}
 .hadith-source{margin-top:7px;color:var(--accent);font-size:12px;font-weight:600}
+.hadith-grade{margin-top:5px;color:var(--muted);font-size:12px;font-weight:600}
 .content-page-footer{margin:26px 0 0;color:var(--muted);font-size:12px;text-align:center}
 @keyframes contentCardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:900px){

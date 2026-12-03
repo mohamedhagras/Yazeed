@@ -8,6 +8,8 @@
   var progressFill=document.querySelector(".adhkar-progress-fill");
   var storageStatus=document.getElementById("adhkarStorageStatus");
   var dateLabel=document.getElementById("adhkarDate");
+  var searchInput=document.getElementById("adhkarSearch");
+  var searchStatus=document.getElementById("adhkarSearchStatus");
   var period="morning";
   var progress={};
   var currentEntries=[];
@@ -193,6 +195,31 @@
   Object.keys(entries).forEach(function(key){
     entries[key]=fixedOrder[key].map(function(position){return originalEntries[key][position-1];});
   });
+  window.YAZEED_ADHKAR_SEARCH=[];
+  Object.keys(entries).forEach(function(key){
+    entries[key].forEach(function(entry){
+      window.YAZEED_ADHKAR_SEARCH.push({
+        title:key==="morning"?"أذكار الصباح":"أذكار المساء",
+        period:key,
+        text:entry.text,
+        source:entry.source
+      });
+    });
+  });
+  function normalizeSearch(value){
+    return String(value||"").toLocaleLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
+  }
+  function applySearch(){
+    if(!searchInput||!searchStatus)return;
+    var query=normalizeSearch(searchInput.value),visible=0,total=0;
+    list.querySelectorAll(".adhkar-card").forEach(function(card){
+      total++;
+      var matches=!query||normalizeSearch(card.textContent).indexOf(query)!==-1;
+      card.hidden=!matches;
+      if(matches)visible++;
+    });
+    searchStatus.textContent=query?(visible?("عرض "+arabicNumber.format(visible)+" من "+arabicNumber.format(total)+" ذكر."):"لا توجد أذكار مطابقة. جرّب كلمة أخرى."):"";
+  }
   function localDateKey(){
     var now=new Date();
     return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
@@ -327,6 +354,7 @@
       list.appendChild(card);
     });
     updateSummary();
+    applySearch();
     if(typeof focusId==="string"){
       var focusButton=list.querySelector('.adhkar-count-button[data-adhkar-id="'+focusId+'"]:not(:disabled)')
         ||list.querySelector('.adhkar-undo-button[data-adhkar-id="'+focusId+'"]');
@@ -349,6 +377,7 @@
   }
   morningTab.addEventListener("click",function(){selectPeriod("morning");});
   eveningTab.addEventListener("click",function(){selectPeriod("evening");});
+  if(searchInput)searchInput.addEventListener("input",applySearch);
   [morningTab,eveningTab].forEach(function(tab){
     tab.addEventListener("keydown",function(event){
       if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
@@ -411,6 +440,8 @@
     link.addEventListener("click",function(){if(window.innerWidth<=760)setMenuExpanded(false);});
   });
   window.setInterval(refreshDate,60000);
-  var requestedPeriod=new URLSearchParams(window.location.search).get("period");
+  var searchParams=new URLSearchParams(window.location.search);
+  if(searchInput)searchInput.value=searchParams.get("q")||"";
+  var requestedPeriod=searchParams.get("period");
   selectPeriod(requestedPeriod==="evening"?"evening":"morning");
 })();

@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="content-pages.css">
 <link rel="stylesheet" href="radio-page.css">
+<link rel="stylesheet" href="site-tools.css">
 </head>
 <body class="content-page-body radio-page">
 <nav class="motion-nav" aria-label="التنقل الرئيسي">
@@ -48,6 +49,7 @@
       <audio id="radioAudio" preload="none"></audio>
       <div class="radio-controls">
         <button class="radio-control-button radio-play-button" id="radioPlayPause" type="button" disabled aria-label="تشغيل">تشغيل</button>
+        <button class="radio-control-button radio-last-station-button" id="radioLastStation" type="button" hidden>استعادة آخر بث</button>
         <button class="radio-control-button" id="radioStop" type="button" disabled>إيقاف</button>
         <button class="radio-control-button radio-floating-button" id="radioFloatingPlayer" type="button" disabled>فتح المشغل العائم</button>
         <label class="radio-volume-control" for="radioVolume">مستوى الصوت
@@ -58,14 +60,19 @@
     </div>
   </section>
 
-  <section class="radio-station-section radio-curated-stations" aria-labelledby="radioCuratedTitle">
+  <section class="radio-station-section radio-curated-stations" id="radioCuratedStations" aria-labelledby="radioCuratedTitle">
     <div class="radio-section-title">
       <span class="daily-content-mark" aria-hidden="true">۞</span>
       <h2 id="radioCuratedTitle">بثوث مختارة</h2>
     </div>
+    <nav class="radio-category-nav" aria-label="انتقل إلى قسم البث">
+      <a href="#radioQuranStations">القرآن الكريم</a>
+      <a href="#radioHadithStations">حديث وعلوم شرعية</a>
+      <a href="#radioStoriesStations">قصص وسيرة</a>
+    </nav>
 
     <div class="radio-station-groups">
-      <section class="radio-station-group" aria-labelledby="radioQuranTitle">
+      <section class="radio-station-group" id="radioQuranStations" aria-labelledby="radioQuranTitle">
         <h3 class="radio-station-group-title" id="radioQuranTitle">القرآن الكريم</h3>
         <div class="radio-station-grid radio-curated-grid">
           <article class="radio-station-card" style="--station-hue: 147">
@@ -89,7 +96,7 @@
         </div>
       </section>
 
-      <section class="radio-station-group" aria-labelledby="radioHadithTitle">
+      <section class="radio-station-group" id="radioHadithStations" aria-labelledby="radioHadithTitle">
         <h3 class="radio-station-group-title" id="radioHadithTitle">حديث وعلوم شرعية</h3>
         <div class="radio-station-grid radio-curated-grid">
           <article class="radio-station-card radio-sunnah-card" style="--station-hue: 189">
@@ -114,7 +121,7 @@
         </div>
       </section>
 
-      <section class="radio-station-group" aria-labelledby="radioStoriesTitle">
+      <section class="radio-station-group" id="radioStoriesStations" aria-labelledby="radioStoriesTitle">
         <h3 class="radio-station-group-title" id="radioStoriesTitle">قصص وسيرة</h3>
         <div class="radio-station-grid radio-curated-grid">
           <article class="radio-station-card" style="--station-hue: 266">
@@ -169,5 +176,7 @@
 <script src="radio-reciter-data.js"></script>
 <script src="radio.js"></script>
 <script src="scroll-navigation.js"></script>
+<script src="content-data.js"></script>
+<script src="site-tools.js"></script>
 </body>
 </html>

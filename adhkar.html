@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Readex+Pro:wght@300;400;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="content-pages.css">
+<link rel="stylesheet" href="site-tools.css">
 </head>
 <body class="content-page-body adhkar-page-body">
 <nav class="motion-nav" aria-label="التنقل الرئيسي">
@@ -38,8 +39,12 @@
         <button class="adhkar-tab" id="morningTab" type="button" role="tab" aria-selected="true" aria-controls="adhkarList">أذكار الصباح</button>
         <button class="adhkar-tab" id="eveningTab" type="button" role="tab" aria-selected="false" aria-controls="adhkarList" tabindex="-1">أذكار المساء</button>
       </div>
+      <label class="adhkar-search-label" for="adhkarSearch">ابحث في الأذكار
+        <input id="adhkarSearch" type="search" autocomplete="off" placeholder="كلمة من الذكر أو مصدره">
+      </label>
       <span class="adhkar-date" id="adhkarDate"></span>
     </div>
+    <p class="adhkar-search-status" id="adhkarSearchStatus" role="status" aria-live="polite"></p>
     <div class="adhkar-progress-card">
       <div class="adhkar-progress-heading">
         <h2 id="adhkarPeriodTitle">أذكار الصباح</h2>
@@ -56,5 +61,7 @@
 </main>
 <script src="adhkar.js"></script>
 <script src="scroll-navigation.js"></script>
+<script src="content-data.js"></script>
+<script src="site-tools.js"></script>
 </body>
 </html>
