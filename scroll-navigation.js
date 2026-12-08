@@ -6,7 +6,9 @@
     var originalMenuParent=menuToggle.parentElement;
     function syncMenuPlacement(){
       if(window.innerWidth<=760){
-        if(menuToggle.parentElement!==document.body)document.body.appendChild(menuToggle);
+        var mobileNav=document.querySelector(".mobile-bottom-nav");
+        var target=mobileNav||document.body;
+        if(menuToggle.parentElement!==target)target.appendChild(menuToggle);
       }else if(menuToggle.parentElement!==originalMenuParent){
         originalMenuParent.insertBefore(menuToggle,navLinks);
       }

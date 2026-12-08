@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F3ECDF">
-<title>أذكار الصباح والمساء | تَزَوَّدُوا | Tazawwadu</title>
+<title>أذكار الصباح والمساء | تَزَوَّدُوا | Tazawadoo</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Readex+Pro:wght@300;400;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
@@ -29,7 +29,7 @@
 </nav>
 <main class="content-page-main adhkar-page-main">
   <header class="content-page-heading">
-    <span class="content-page-kicker">تَزَوَّدُوا | Tazawwadu · زادك اليومي</span>
+    <span class="content-page-kicker">تَزَوَّدُوا | Tazawadoo · زادك اليومي</span>
     <h1>أذكار الصباح والمساء</h1>
     <p>اقرأ الأذكار بتأنٍّ، وسجّل ترديدك. يُحفظ تقدّمك على هذا الجهاز لكل فترة من اليوم.</p>
   </header>
@@ -42,6 +42,19 @@
       <label class="adhkar-search-label" for="adhkarSearch">ابحث في الأذكار
         <input id="adhkarSearch" type="search" autocomplete="off" placeholder="كلمة من الذكر أو مصدره">
       </label>
+      <label class="adhkar-category-label" for="adhkarCategory">التصنيف
+        <select id="adhkarCategory" class="adhkar-category">
+          <option value="all">كل التصنيفات</option>
+          <option value="morning">الصباح</option>
+          <option value="evening">المساء</option>
+          <option value="protection">الحفظ والحماية</option>
+          <option value="gratitude">الحمد والتسبيح</option>
+          <option value="prayer">الدعاء والاستغاثة</option>
+          <option value="quran">آيات قرآنية</option>
+          <option value="favorites">المفضلة</option>
+        </select>
+      </label>
+      <button class="adhkar-reading-toggle" id="adhkarReadingToggle" type="button" aria-pressed="false">قراءة مركّزة</button>
       <span class="adhkar-date" id="adhkarDate"></span>
     </div>
     <p class="adhkar-search-status" id="adhkarSearchStatus" role="status" aria-live="polite"></p>
@@ -57,7 +70,7 @@
     </div>
     <div class="adhkar-list" id="adhkarList" role="tabpanel" aria-labelledby="morningTab" tabindex="0"></div>
   </section>
-  <footer class="content-page-footer">تَزَوَّدُوا | Tazawwadu · لا خير في كثير متقطع، ولكن الخير في قليل مستمر</footer>
+  <footer class="content-page-footer">تَزَوَّدُوا | Tazawadoo · لا خير في كثير متقطع، ولكن الخير في قليل مستمر</footer>
 </main>
 <script src="adhkar.js"></script>
 <script src="scroll-navigation.js"></script>

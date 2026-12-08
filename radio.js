@@ -8,8 +8,20 @@
   var playPause=document.getElementById("radioPlayPause");
   var stopButton=document.getElementById("radioStop");
   var lastStationButton=document.getElementById("radioLastStation");
-  var floatingPlayerButton=document.getElementById("radioFloatingPlayer");
   var volume=document.getElementById("radioVolume");
+  var miniPlayer=document.getElementById("radioMiniPlayer");
+  var miniStation=document.getElementById("radioMiniStation");
+  var miniStatus=document.getElementById("radioMiniStatus");
+  var miniPlayPause=document.getElementById("radioMiniPlayPause");
+  var miniStop=document.getElementById("radioMiniStop");
+  var connectionStatus=document.getElementById("radioConnectionStatus");
+  var sleepDuration=document.getElementById("radioSleepDuration");
+  var sleepStart=document.getElementById("radioSleepStart");
+  var sleepCancel=document.getElementById("radioSleepCancel");
+  var sleepStatus=document.getElementById("radioSleepStatus");
+  var favoritesSection=document.getElementById("radioFavoritesSection");
+  var favoritesGrid=document.getElementById("radioFavoritesGrid");
+  var favoritesEmpty=document.getElementById("radioFavoritesEmpty");
   var transcript=document.getElementById("radioTranscript");
   var activeTranscriptionSocket=null;
   var activeStationButton=null;
@@ -23,10 +35,12 @@
   var analyser=null;
   var waveformFrame=0;
   var waveformBars=Array.prototype.slice.call(document.querySelectorAll("#radioWaveform i"));
-  var floatingWindow=null;
-  var floatingToken="";
-  var floatingChannel=null;
   var savedStation=null;
+  var shouldResumeStation=false;
+  var favoriteStations=[];
+  var sleepTimeout=0;
+  var sleepInterval=0;
+  var sleepEndAt=0;
 
   var savedVolume=0.8;
   try{
@@ -34,18 +48,32 @@
     if(Number.isFinite(storedVolume))savedVolume=Math.max(0,Math.min(1,storedVolume));
   }catch(error){}
   try{
+    shouldResumeStation=sessionStorage.getItem("tazawwadu-radio-resume-intent")==="playing";
+  }catch(error){console.warn("تعذّر قراءة نية استئناف الإذاعة.",error);}
+  try{
     var storedStation=JSON.parse(localStorage.getItem("tazawwadu-radio-last-station")||"null");
     if(storedStation&&typeof storedStation.src==="string"&&typeof storedStation.name==="string")savedStation=storedStation;
   }catch(error){
     status.textContent="تعذّر استعادة آخر محطة محفوظة.";
   }
+  try{
+    var storedFavorites=JSON.parse(localStorage.getItem("tazawwadu-radio-favorites")||"[]");
+    if(Array.isArray(storedFavorites))favoriteStations=storedFavorites.filter(function(item){
+      return item&&typeof item.name==="string"&&(typeof item.src==="string"||item.kind==="official");
+    });
+  }catch(error){}
   function updateLastStationButton(){
     if(!lastStationButton)return;
     lastStationButton.hidden=!savedStation;
     if(savedStation)lastStationButton.textContent="استعادة آخر بث: "+savedStation.name;
   }
-  function saveLastStation(source,name){
-    savedStation={src:source,name:name};
+  function saveLastStation(source,name,button){
+    savedStation={
+      src:source,
+      name:name,
+      reactive:button&&button.getAttribute("data-audio-reactive")==="true",
+      transcription:button&&button.getAttribute("data-transcription-station")||""
+    };
     updateLastStationButton();
     try{
       localStorage.setItem("tazawwadu-radio-last-station",JSON.stringify(savedStation));
@@ -53,10 +81,155 @@
       status.textContent="يعمل البث، لكن تعذّر حفظ آخر محطة على هذا الجهاز.";
     }
   }
+  function setConnectionState(state,label){
+    connectionStatus.dataset.state=state;
+    connectionStatus.textContent=label;
+    connectionStatus.setAttribute("aria-label","حالة الاتصال: "+label);
+    miniStatus.textContent=label;
+  }
+  function setPersistentRadioState(state,stationName){
+    try{
+      localStorage.setItem("tazawwadu-radio-persistent-state",JSON.stringify({
+        state:state,
+        name:stationName||nowPlaying&&nowPlaying.textContent||"إذاعة",
+        station:savedStation||null,
+        updatedAt:Date.now()
+      }));
+    }catch(error){console.warn("تعذّر حفظ حالة الإذاعة.",error);}
+    try{
+      sessionStorage.setItem("tazawwadu-radio-resume-intent",state);
+    }catch(error){console.warn("تعذّر حفظ نية استئناف الإذاعة لهذه الجلسة.",error);}
+  }
+  window.addEventListener("pagehide",function(){
+    if(activeKind==="audio"&&activeAudio&&!activeAudio.paused){
+      try{sessionStorage.setItem("tazawwadu-radio-resume-intent","playing");}
+      catch(error){console.warn("تعذّر حفظ حالة البث قبل مغادرة الصفحة.",error);}
+    }
+  });
+  function writeFavorites(){
+    try{
+      localStorage.setItem("tazawwadu-radio-favorites",JSON.stringify(favoriteStations));
+      return true;
+    }catch(error){
+      status.textContent="تعذّر حفظ المفضلة على هذا الجهاز.";
+      return false;
+    }
+  }
+  function favoriteKey(station){
+    return [station.kind||"audio",station.name,station.src||""].join("|");
+  }
+  function makeStationButton(station){
+    var button=document.createElement("button");
+    button.setAttribute("data-station-name",station.name);
+    if(station.src)button.setAttribute("data-station-src",station.src);
+    if(station.reactive)button.setAttribute("data-audio-reactive","true");
+    if(station.transcription)button.setAttribute("data-transcription-station",station.transcription);
+    return button;
+  }
+  function renderFavorites(){
+    favoritesGrid.replaceChildren();
+    favoritesSection.hidden=favoriteStations.length===0;
+    favoritesEmpty.hidden=favoriteStations.length>0;
+    favoriteStations.forEach(function(station,index){
+      var card=document.createElement("article");
+      card.className="radio-station-card";
+      card.style.setProperty("--station-hue",String((index*41+143)%360));
+      var icon=document.createElement("span");
+      icon.className="radio-card-icon";
+      icon.setAttribute("aria-hidden","true");
+      icon.textContent=station.kind==="official"?"🕌":"📻";
+      var tag=document.createElement("span");
+      tag.className="radio-card-tag";
+      tag.textContent=station.kind==="official"?"بث رسمي":"محطة محفوظة";
+      var title=document.createElement("h3");
+      title.textContent=station.name;
+      var play=document.createElement("button");
+      play.className="radio-card-action";
+      play.type="button";
+      play.textContent=station.kind==="official"?"فتح البث":"استمع الآن";
+      play.addEventListener("click",function(){
+        if(station.kind==="official")openSunnah();
+        else playAudioStation(makeStationButton(station));
+      });
+      var remove=document.createElement("button");
+      remove.className="radio-favorite-remove";
+      remove.type="button";
+      remove.textContent="إزالة";
+      remove.setAttribute("aria-label","إزالة "+station.name+" من المفضلة");
+      remove.addEventListener("click",function(){
+        favoriteStations.splice(index,1);
+        writeFavorites();
+        renderFavorites();
+        syncFavoriteButtons();
+      });
+      card.append(icon,tag,title,play,remove);
+      favoritesGrid.appendChild(card);
+    });
+  }
+  function syncFavoriteButtons(){
+    document.querySelectorAll(".radio-favorite-toggle").forEach(function(button){
+      var station={
+        name:button.getAttribute("data-station-name")||"",
+        src:button.getAttribute("data-station-src")||"",
+        kind:button.id==="playSunnah"?"official":"audio"
+      };
+      var active=favoriteStations.some(function(item){return favoriteKey(item)===favoriteKey(station);});
+      button.classList.toggle("is-favorite",active);
+      button.textContent=active?"♥":"♡";
+      button.setAttribute("aria-label",(active?"إزالة ":"إضافة ")+station.name+" "+(active?"من":"إلى")+" المفضلة");
+      button.setAttribute("aria-pressed",String(active));
+      button.title=active?"إزالة من المفضلة":"إضافة إلى المفضلة";
+    });
+  }
+  function addFavoriteControls(root){
+    root.querySelectorAll(".radio-station-card").forEach(function(card){
+      if(card.querySelector(".radio-favorite-toggle"))return;
+      var action=card.querySelector("[data-station-name]");
+      if(!action)return;
+      var favorite=document.createElement("button");
+      favorite.className="radio-favorite-toggle";
+      favorite.type="button";
+      favorite.addEventListener("click",function(event){
+        event.preventDefault();
+        event.stopPropagation();
+        var station={
+          name:action.getAttribute("data-station-name")||card.querySelector("h3").textContent,
+          src:action.getAttribute("data-station-src")||"",
+          kind:action.id==="playSunnah"?"official":"audio",
+          reactive:action.getAttribute("data-audio-reactive")==="true",
+          transcription:action.getAttribute("data-transcription-station")||""
+        };
+        if(station.kind==="audio"&&!station.src){
+          status.textContent="ابدأ تشغيل سورة للقارئ أولًا لإضافته إلى المفضلة.";
+          return;
+        }
+        var index=favoriteStations.findIndex(function(item){return favoriteKey(item)===favoriteKey(station);});
+        if(index>=0)favoriteStations.splice(index,1);
+        else favoriteStations.push(station);
+        writeFavorites();
+        renderFavorites();
+        syncFavoriteButtons();
+      });
+      card.appendChild(favorite);
+    });
+    syncFavoriteButtons();
+  }
   updateLastStationButton();
   volume.value=String(savedVolume);
   audio.volume=savedVolume;
-  if("BroadcastChannel" in window)floatingChannel=new BroadcastChannel("tazawwadu-radio-player");
+  if("BroadcastChannel" in window){
+    var radioChannel=new BroadcastChannel("tazawwadu-radio-player");
+    radioChannel.addEventListener("message",function(event){
+      var message=event.data||{};
+      if(message.type==="request_play"){
+        if(activeAudio&&activeAudio.src)activeAudio.play().catch(function(){});
+      }else if(message.type==="request_pause"){
+        if(activeAudio&&!activeAudio.paused)activeAudio.pause();
+      }else if(message.type==="request_stop"){
+        stopAll();
+      }
+    });
+  }
 
   function getReactiveAudio(){
     if(!reactiveAudio){
@@ -180,57 +353,18 @@
     playPause.setAttribute("aria-label",isPlaying?"إيقاف مؤقت":"تشغيل");
     playPause.disabled=activeKind!=="audio";
     stopButton.disabled=!activeKind;
-    floatingPlayerButton.disabled=!activeAudio.src||activeKind==="official";
+    miniPlayer.hidden=!activeKind;
+    miniStation.textContent=nowPlaying.textContent;
+    miniPlayPause.textContent=isPlaying?"إيقاف مؤقت":"تشغيل";
+    miniPlayPause.setAttribute("aria-label",isPlaying?"إيقاف مؤقت":"تشغيل");
+    miniPlayPause.disabled=activeKind!=="audio";
+    miniStop.disabled=!activeKind;
     if(isPlaying)startWaveform();
     else stopWaveform();
+    setPersistentRadioState(isPlaying?"playing":(activeKind?"paused":"stopped"),nowPlaying&&nowPlaying.textContent);
   }
-  function closeFloatingPlayer(){
-    if(floatingChannel&&floatingToken)floatingChannel.postMessage({type:"stop",token:floatingToken});
-    if(floatingWindow&&!floatingWindow.closed)floatingWindow.close();
-    floatingWindow=null;
-    floatingToken="";
-  }
-  function handleFloatingPlayerMessage(message){
-    if(!message||message.token!==floatingToken)return;
-    if(message.type==="playing"){
-      activeKind="floating";
-      if(!activeAudio.paused)activeAudio.pause();
-      status.textContent="يستمر البث من المشغل العائم أثناء تصفحك للموقع.";
-      updatePlayback(false);
-    }else if(message.type==="paused"||message.type==="closed"){
-      if(activeKind==="floating")activeKind="audio";
-      status.textContent=message.type==="closed"?"أُغلق المشغل العائم. يمكنك متابعة الاستماع من هنا.":"تم إيقاف المشغل العائم مؤقتًا.";
-      updatePlayback(false);
-      if(message.type==="closed")floatingWindow=null;
-    }
-  }
-  if(floatingChannel)floatingChannel.addEventListener("message",function(event){handleFloatingPlayerMessage(event.data);});
-  window.addEventListener("message",function(event){
-    if(event.source===floatingWindow&&event.data&&event.data.channel==="tazawwadu-radio-player"){
-      handleFloatingPlayerMessage(event.data);
-    }
-  });
-  floatingPlayerButton.addEventListener("click",function(){
-    if(!activeAudio.src||activeKind==="official")return;
-    if(floatingWindow&&!floatingWindow.closed){
-      floatingWindow.focus();
-      return;
-    }
-    floatingToken=String(Date.now())+"-"+Math.random().toString(36).slice(2);
-    var playerUrl=new URL("radio-player.html",window.location.href);
-    playerUrl.searchParams.set("source",activeAudio.src);
-    playerUrl.searchParams.set("station",nowPlaying.textContent);
-    playerUrl.searchParams.set("token",floatingToken);
-    playerUrl.searchParams.set("volume",String(activeAudio.volume));
-    floatingWindow=window.open(playerUrl.href,"tazawwaduRadioPlayer","popup=yes,width=380,height=260,resizable=yes");
-    if(!floatingWindow){
-      status.textContent="سمح بفتح النوافذ المنبثقة لفتح المشغل العائم.";
-      return;
-    }
-    status.textContent="افتح المشغل العائم وابدأ البث منه قبل الانتقال إلى صفحة أخرى.";
-  });
   function stopAll(){
-    closeFloatingPlayer();
+    clearSleepTimer();
     stopTranscription("اختر محطة صوتية لبدء التفريغ المباشر.");
     activeStationButton=null;
     audio.pause();
@@ -247,13 +381,52 @@
     activeKind="";
     nowPlaying.textContent="اختر إذاعة للاستماع";
     status.textContent="تم إيقاف التشغيل.";
+    setConnectionState("idle","غير متصل");
     setSelectedCard(null);
     updatePlayback(false);
   }
-  function playAudioStation(button){
-    var source=button.getAttribute("data-station-src");
+  function clearSleepTimer(message){
+    if(sleepTimeout)window.clearTimeout(sleepTimeout);
+    if(sleepInterval)window.clearInterval(sleepInterval);
+    sleepTimeout=0;
+    sleepInterval=0;
+    sleepEndAt=0;
+    sleepCancel.hidden=true;
+    sleepStatus.textContent=message||"";
+  }
+  function startSleepTimer(){
+    var minutes=Number(sleepDuration.value);
+    if(!Number.isFinite(minutes)||minutes<=0){
+      sleepStatus.textContent="اختر مدة صحيحة للمؤقت.";
+      return;
+    }
+    clearSleepTimer();
+    sleepEndAt=Date.now()+minutes*60*1000;
+    sleepCancel.hidden=false;
+    function updateCountdown(){
+      var remaining=Math.max(0,sleepEndAt-Date.now());
+      var totalSeconds=Math.ceil(remaining/1000);
+      var mins=Math.floor(totalSeconds/60);
+      var seconds=totalSeconds%60;
+      sleepStatus.textContent="سيتوقف البث بعد "+String(mins).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+    }
+    updateCountdown();
+    sleepInterval=window.setInterval(updateCountdown,1000);
+    sleepTimeout=window.setTimeout(function(){
+      clearSleepTimer();
+      stopAll();
+      sleepStatus.textContent="انتهى مؤقت الإيقاف.";
+      status.textContent="انتهى مؤقت الإيقاف وتم إيقاف البث.";
+    },minutes*60*1000);
+  }
+  sleepStart.addEventListener("click",startSleepTimer);
+  sleepCancel.addEventListener("click",function(){clearSleepTimer("تم إلغاء مؤقت الإيقاف.");});
+  miniStop.addEventListener("click",stopAll);
+  renderFavorites();
+  addFavoriteControls(document.getElementById("radioCuratedStations"));
+  function playStation(source,name,button){
     if(!source)return;
-    closeFloatingPlayer();
+    button=button||makeStationButton({src:source,name:name});
     var useReactiveAudio=button.getAttribute("data-audio-reactive")==="true";
     var nextAudio=useReactiveAudio?getReactiveAudio():audio;
     var otherAudio=nextAudio===audio?reactiveAudio:audio;
@@ -268,9 +441,10 @@
     sunnahFrame.removeAttribute("src");
     sunnahPlayer.hidden=true;
     activeKind="audio";
-    nowPlaying.textContent=button.getAttribute("data-station-name");
-    saveLastStation(source,nowPlaying.textContent);
+    nowPlaying.textContent=name;
+    saveLastStation(source,name,button);
     status.textContent="جارٍ الاتصال بالمحطة…";
+    setConnectionState("connecting","جارٍ الاتصال");
     setSelectedCard(button.closest(".radio-station-card"));
     nextAudio.src=source;
     nextAudio.load();
@@ -278,8 +452,14 @@
     var resumeContext=useReactiveAudio&&audioContext?audioContext.resume():Promise.resolve();
     Promise.resolve(resumeContext).then(function(){return nextAudio.play();}).catch(function(){
       status.textContent="تعذّر تشغيل المحطة. تحقق من اتصال الإنترنت أو جرّب محطة أخرى.";
+      setConnectionState("error","تعذّر الاتصال");
       updatePlayback(false);
     });
+  }
+  function playAudioStation(button){
+    var source=button.getAttribute("data-station-src");
+    if(!source)return;
+    playStation(source,button.getAttribute("data-station-name")||"إذاعة",button);
   }
   function createReciterCards(surahs){
     var reciters=Array.isArray(window.YAZEED_RECITERS)?window.YAZEED_RECITERS:[];
@@ -333,6 +513,7 @@
       card.appendChild(button);
       reciterGrid.appendChild(card);
     });
+    addFavoriteControls(reciterGrid);
   }
   function updateReciterSurahOptions(surahs){
     reciterGrid.querySelectorAll(".radio-reciter-select").forEach(function(select){
@@ -372,7 +553,6 @@
   loadReciterCards();
 
   function openSunnah(){
-    closeFloatingPlayer();
     stopTranscription("التفريغ المباشر متاح حاليًا لمحطات الصوت فقط.");
     activeStationButton=null;
     audio.pause();
@@ -387,6 +567,7 @@
     activeKind="official";
     nowPlaying.textContent="قناة السنة النبوية — البث الرسمي";
     status.textContent="يُفتح مشغّل القناة الرسمي أدناه. يمكنك فتح موقع الهيئة إذا لم يظهر المشغّل.";
+    setConnectionState("external","يُفتح البث الرسمي");
     setSelectedCard(document.getElementById("playSunnah").closest(".radio-station-card"));
     sunnahPlayer.hidden=false;
     sunnahFrame.src=sunnahUrl;
@@ -404,24 +585,22 @@
   });
   if(lastStationButton)lastStationButton.addEventListener("click",function(){
     if(!savedStation)return;
-    var stationButton=Array.prototype.find.call(document.querySelectorAll("[data-station-src]"),function(button){
-      return button.getAttribute("data-station-src")===savedStation.src;
-    });
-    if(!stationButton){
-      status.textContent="المحطة المحفوظة غير موجودة في هذه النسخة من صفحة الإذاعة.";
-      return;
-    }
-    stationButton.click();
+    playStation(savedStation.src,savedStation.name,makeStationButton(savedStation));
   });
   document.getElementById("playSunnah").addEventListener("click",openSunnah);
   document.getElementById("closeSunnahPlayer").addEventListener("click",stopAll);
-  playPause.addEventListener("click",function(){
+  function togglePlayback(){
     if(activeKind!=="audio")return;
     if(activeAudio.paused){
       var resumeContext=activeAudio===reactiveAudio&&audioContext?audioContext.resume():Promise.resolve();
-      Promise.resolve(resumeContext).then(function(){return activeAudio.play();}).catch(function(){status.textContent="تعذّر استئناف البث. حاول اختيار المحطة مرة أخرى.";});
+      Promise.resolve(resumeContext).then(function(){return activeAudio.play();}).catch(function(){
+        status.textContent="تعذّر استئناف البث. حاول اختيار المحطة مرة أخرى.";
+        setConnectionState("error","تعذّر استئناف الاتصال");
+      });
     }else activeAudio.pause();
-  });
+  }
+  playPause.addEventListener("click",togglePlayback);
+  miniPlayPause.addEventListener("click",togglePlayback);
   stopButton.addEventListener("click",stopAll);
   volume.addEventListener("input",function(){
     audio.volume=Number(volume.value);
@@ -430,27 +609,46 @@
   });
   audio.volume=Number(volume.value);
   function bindAudioEvents(player){
+    player.addEventListener("waiting",function(){
+      if(player!==activeAudio||activeKind!=="audio")return;
+      status.textContent="تم الاتصال بالمحطة، جارٍ تحميل البث الصوتي…";
+      setConnectionState("connecting","جارٍ تحميل الصوت");
+    });
+    player.addEventListener("stalled",function(){
+      if(player!==activeAudio||activeKind!=="audio")return;
+      status.textContent="الإشارة متقطعة؛ جارٍ انتظار بيانات صوتية جديدة.";
+      setConnectionState("connecting","إشارة متقطعة");
+    });
     player.addEventListener("playing",function(){
       if(player!==activeAudio)return;
       status.textContent="البث يعمل الآن.";
+      setConnectionState("playing","متصل ويعمل");
       updatePlayback(true);
       if(activeStationButton)startTranscription(activeStationButton);
     });
     player.addEventListener("pause",function(){
       if(player!==activeAudio||activeKind!=="audio")return;
       status.textContent="تم إيقاف البث مؤقتًا.";
+      setConnectionState("paused","متوقف مؤقتًا");
       updatePlayback(false);
       stopTranscription("تم إيقاف التفريغ مؤقتًا مع البث.");
     });
     player.addEventListener("error",function(){
       if(player!==activeAudio||activeKind!=="audio")return;
       status.textContent="تعذّر الاتصال بهذه المحطة. تحقق من اتصال الإنترنت أو اختر محطة أخرى.";
+      setConnectionState("error","تعذّر الاتصال");
       updatePlayback(false);
     });
   }
   bindAudioEvents(audio);
   document.getElementById("radioLiveIndicator").setAttribute("title","مؤشر حالة البث");
+  setConnectionState("idle","غير متصل");
   updatePlayback(false);
+  if(shouldResumeStation&&savedStation&&savedStation.src){
+    window.setTimeout(function(){
+      playStation(savedStation.src,savedStation.name,makeStationButton(savedStation));
+    },0);
+  }
 
   var root=document.documentElement;
   var themeButton=document.getElementById("theme");

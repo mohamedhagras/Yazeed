@@ -10,9 +10,13 @@
   var dateLabel=document.getElementById("adhkarDate");
   var searchInput=document.getElementById("adhkarSearch");
   var searchStatus=document.getElementById("adhkarSearchStatus");
+  var categorySelect=document.getElementById("adhkarCategory");
+  var readingToggle=document.getElementById("adhkarReadingToggle");
   var period="morning";
   var progress={};
   var currentEntries=[];
+  var visibleEntries=[];
+  var readingIndex=0;
   var activeDate="";
   var arabicNumber=new Intl.NumberFormat("ar-EG");
   var selectedEntries={
@@ -209,14 +213,44 @@
   function normalizeSearch(value){
     return String(value||"").toLocaleLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
   }
+  function readFavorites(){
+    try{return JSON.parse(localStorage.getItem("tazawwadu-adhkar-favorites")||"[]");}catch(error){return [];}
+  }
+  function toggleFavorite(entryId){
+    var favorites=readFavorites();
+    var index=favorites.indexOf(entryId);
+    if(index>=0)favorites.splice(index,1);else favorites.push(entryId);
+    try{localStorage.setItem("tazawwadu-adhkar-favorites",JSON.stringify(favorites));}catch(error){}
+  }
+  function entryCategory(entry){
+    var text=normalizeSearch(entry.text+" "+(entry.source||""));
+    if(text.indexOf("قرآن")!==-1||text.indexOf("بقرة")!==-1||text.indexOf("آية")!==-1||text.indexOf("الكرسي")!==-1)return "quran";
+    if(/حفظ|اعوذ|أعوذ|حسبي|بسم الله/.test(text)||text.indexOf("الشر")!==-1)return "protection";
+    if(/سبحان|الحمد لله|رضيت|لا إله إلا الله|تسبيح/.test(text))return "gratitude";
+    return "prayer";
+  }
   function applySearch(){
     if(!searchInput||!searchStatus)return;
     var query=normalizeSearch(searchInput.value),visible=0,total=0;
+    var category=categorySelect?categorySelect.value:"all";
+    var favoriteIds=readFavorites();
+    visibleEntries=[];
     list.querySelectorAll(".adhkar-card").forEach(function(card){
       total++;
-      var matches=!query||normalizeSearch(card.textContent).indexOf(query)!==-1;
+      var entryId=card.getAttribute("data-entry-id");
+      var entry=currentEntries.filter(function(item){return item.id===entryId;})[0];
+      var matchesText=!query||normalizeSearch(card.textContent).indexOf(query)!==-1;
+      var matchesCategory=category==="all"
+        ||(category==="favorites"&&favoriteIds.indexOf(entryId)!==-1)
+        ||(category==="morning"&&period==="morning")
+        ||(category==="evening"&&period==="evening")
+        ||(category==="quran"&&entryCategory(entry)==="quran")
+        ||(category==="protection"&&entryCategory(entry)==="protection")
+        ||(category==="gratitude"&&entryCategory(entry)==="gratitude")
+        ||(category==="prayer"&&entryCategory(entry)==="prayer");
+      var matches=matchesText&&matchesCategory;
       card.hidden=!matches;
-      if(matches)visible++;
+      if(matches){visible++;visibleEntries.push(entry);}
     });
     searchStatus.textContent=query?(visible?("عرض "+arabicNumber.format(visible)+" من "+arabicNumber.format(total)+" ذكر."):"لا توجد أذكار مطابقة. جرّب كلمة أخرى."):"";
   }
@@ -287,10 +321,57 @@
   function updateSummary(){
     var completed=currentEntries.filter(function(entry){return progress[entry.id]>=entry.repeat;}).length;
     var total=currentEntries.length;
-    progressText.textContent=arabicNumber.format(completed)+" من "+arabicNumber.format(total)+" أذكار";
+    var percent=total?Math.round(completed/total*100):0;
+    progressText.textContent=arabicNumber.format(percent)+"٪ · "+arabicNumber.format(completed)+" من "+arabicNumber.format(total)+" أذكار";
     progressBar.setAttribute("aria-valuemax",String(total));
     progressBar.setAttribute("aria-valuenow",String(completed));
     progressFill.style.width=(completed/total*100)+"%";
+  }
+  function openReading(entryId){
+    applySearch();
+    var readingEntries=visibleEntries.length?visibleEntries:currentEntries;
+    var foundIndex=readingEntries.findIndex(function(entry){return entry.id===entryId});
+    if(foundIndex<0)foundIndex=0;
+    readingIndex=foundIndex;
+
+    var dialog=document.querySelector(".adhkar-reading-dialog");
+    if(!dialog){
+      dialog=document.createElement("dialog");
+      dialog.className="adhkar-reading-dialog";
+      dialog.innerHTML='<div class="adhkar-reading-panel"><div class="adhkar-reading-heading"><button class="adhkar-reading-close" type="button" aria-label="إغلاق القراءة المركزة">إغلاق</button><span id="adhkarReadingPosition"></span></div><article class="adhkar-reading-card"><p id="adhkarReadingText"></p><small id="adhkarReadingSource"></small></article><div class="adhkar-reading-actions"><button class="adhkar-reading-next" type="button">التالي</button><button class="adhkar-reading-count" type="button">سجّل الترديد</button><button class="adhkar-reading-prev" type="button">السابق</button></div></div>';
+      document.body.appendChild(dialog);
+      dialog.querySelector(".adhkar-reading-close").addEventListener("click",function(){dialog.close();});
+      dialog.addEventListener("click",function(event){if(event.target===dialog)dialog.close();});
+    }
+    function paint(){
+      var entry=readingEntries[readingIndex];
+      var count=progress[entry.id]||0;
+      var complete=count>=entry.repeat;
+      dialog.querySelector("#adhkarReadingPosition").textContent=(readingIndex+1)+" / "+readingEntries.length;
+      dialog.querySelector("#adhkarReadingText").textContent=entry.text;
+      dialog.querySelector("#adhkarReadingSource").textContent="المصدر: "+entry.source;
+      dialog.querySelector(".adhkar-reading-prev").disabled=readingIndex<=0;
+      dialog.querySelector(".adhkar-reading-next").disabled=readingIndex>=readingEntries.length-1;
+      var countButton=dialog.querySelector(".adhkar-reading-count");
+      countButton.disabled=complete;
+      countButton.textContent=complete?"أُنجز الذكر ✓":arabicNumber.format(count)+" / "+arabicNumber.format(entry.repeat)+" · سجّل الترديد";
+    }
+    dialog.querySelector(".adhkar-reading-prev").onclick=function(){readingIndex=Math.max(0,readingIndex-1);paint();};
+    dialog.querySelector(".adhkar-reading-next").onclick=function(){readingIndex=Math.min(readingEntries.length-1,readingIndex+1);paint();};
+    dialog.querySelector(".adhkar-reading-count").onclick=function(){
+      var entry=readingEntries[readingIndex];
+      progress[entry.id]=Math.min(entry.repeat,(progress[entry.id]||0)+1);
+      saveProgress();
+      if(navigator.vibrate&&progress[entry.id]>=entry.repeat)navigator.vibrate([35,20,35]);
+      paint();
+      render(entry.id,false);
+    };
+    paint();
+    if(!dialog.open)dialog.showModal();
+    if(readingToggle)readingToggle.setAttribute("aria-pressed","true");
+    dialog.addEventListener("close",function(){
+      if(readingToggle)readingToggle.setAttribute("aria-pressed","false");
+    },{once:true});
   }
   function render(focusId){
     list.replaceChildren();
@@ -299,6 +380,7 @@
       var complete=count>=entry.repeat;
       var card=document.createElement("article");
       card.className="adhkar-card"+(complete?" is-complete":"");
+      card.setAttribute("data-entry-id",entry.id);
       var heading=document.createElement("div");
       heading.className="adhkar-card-heading";
       var number=document.createElement("span");
@@ -307,7 +389,11 @@
       var countLabel=document.createElement("span");
       countLabel.className="adhkar-repeat";
       countLabel.textContent=entry.repeatLabel||(entry.repeat===1?"مرة واحدة":"٣ مرات");
-      heading.append(number,countLabel);
+      var categoryLabel=document.createElement("span");
+      categoryLabel.className="adhkar-category-badge";
+      var categoryNames={quran:"قرآني",protection:"حفظ وحماية",gratitude:"حمد وتسبيح",prayer:"دعاء"};
+      categoryLabel.textContent=categoryNames[entryCategory(entry)];
+      heading.append(number,countLabel,categoryLabel);
       var text=document.createElement("p");
       text.className="adhkar-text";
       text.textContent=entry.text;
@@ -332,6 +418,7 @@
         refreshDate();
         progress[entry.id]=Math.min(entry.repeat,(progress[entry.id]||0)+1);
         saveProgress();
+        if(navigator.vibrate&&!complete&&progress[entry.id]>=entry.repeat)navigator.vibrate([35,20,35]);
         render(entry.id,false);
       });
       controls.appendChild(countButton);
@@ -350,6 +437,25 @@
         });
         controls.appendChild(undoButton);
       }
+      var favoriteButton=document.createElement("button");
+      favoriteButton.className="adhkar-favorite-button";
+      favoriteButton.type="button";
+      favoriteButton.textContent=readFavorites().indexOf(entry.id)>=0?"★ المفضلة":"☆ مفضلة";
+      favoriteButton.setAttribute("aria-label",readFavorites().indexOf(entry.id)>=0?"إزالة الذكر من المفضلة":"إضافة الذكر للمفضلة");
+      favoriteButton.setAttribute("data-entry-id",entry.id);
+      favoriteButton.addEventListener("click",function(){
+        toggleFavorite(entry.id);
+        render(entry.id,false);
+        applySearch();
+      });
+      controls.appendChild(favoriteButton);
+      var focusButton=document.createElement("button");
+      focusButton.className="adhkar-focus-button";
+      focusButton.type="button";
+      focusButton.textContent="قراءة الذكر";
+      focusButton.setAttribute("aria-label","فتح وضع القراءة المركزة لهذا الذكر");
+      focusButton.addEventListener("click",function(){openReading(entry.id);});
+      controls.appendChild(focusButton);
       card.append(heading,text,source,controls);
       list.appendChild(card);
     });
@@ -378,6 +484,12 @@
   morningTab.addEventListener("click",function(){selectPeriod("morning");});
   eveningTab.addEventListener("click",function(){selectPeriod("evening");});
   if(searchInput)searchInput.addEventListener("input",applySearch);
+  if(categorySelect)categorySelect.addEventListener("change",applySearch);
+  if(readingToggle)readingToggle.addEventListener("click",function(){
+    applySearch();
+    var target=(visibleEntries.length?visibleEntries:currentEntries)[0];
+    if(target)openReading(target.id);
+  });
   [morningTab,eveningTab].forEach(function(tab){
     tab.addEventListener("keydown",function(event){
       if(event.key==="ArrowLeft"||event.key==="ArrowRight"){

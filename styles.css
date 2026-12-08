@@ -1669,3 +1669,329 @@ a.adhkar-source:hover{color:var(--accent);text-decoration-color:var(--accent)}
   .home-adhkar-card,
   .adhkar-progress-fill,.adhkar-card,.adhkar-count-button,.adhkar-undo-button{transition:none}
 }
+
+/* Focused adhkar improvements */
+.adhkar-category-label{
+  display:grid;
+  gap:5px;
+  min-width:min(100%,190px);
+  color:var(--muted);
+  font-size:11px;
+}
+.adhkar-category{
+  min-height:40px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--bg2);
+  color:var(--ink);
+  font:inherit;
+  font-size:12px;
+}
+.adhkar-reading-toggle{
+  min-height:40px;
+  padding:8px 12px;
+  border:1px solid var(--accent);
+  border-radius:12px;
+  background:transparent;
+  color:var(--accent);
+  font:inherit;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+.adhkar-reading-toggle[aria-pressed="true"]{
+  background:var(--accent);
+  color:var(--bg2);
+}
+.adhkar-category-badge{
+  margin-inline-start:auto;
+  padding:3px 8px;
+  border-radius:99px;
+  background:color-mix(in srgb,var(--accent) 9%,var(--bg2));
+  color:var(--accent);
+  font-size:10px;
+}
+.adhkar-favorite-button,.adhkar-focus-button{
+  min-height:36px;
+  padding:6px 11px;
+  border:1px solid var(--line);
+  border-radius:99px;
+  background:transparent;
+  color:var(--muted);
+  font:inherit;
+  font-size:11px;
+  cursor:pointer;
+}
+.adhkar-favorite-button:hover,.adhkar-focus-button:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+}
+.adhkar-reading-dialog{
+  width:min(680px,calc(100% - 28px));
+  max-width:none;
+  max-height:min(82vh,760px);
+  padding:0;
+  overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--accent) 38%,var(--line));
+  border-radius:24px;
+  background:var(--bg2);
+  color:var(--ink);
+  box-shadow:0 24px 80px rgba(0,0,0,.32);
+}
+.adhkar-reading-dialog::backdrop{
+  background:rgba(9,15,12,.68);
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+}
+.adhkar-reading-panel{display:grid;gap:14px;padding:clamp(16px,4vw,26px)}
+.adhkar-reading-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px}
+.adhkar-reading-close{min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.adhkar-reading-card{display:grid;align-content:center;min-height:min(42vh,380px);padding:clamp(20px,5vw,36px);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:20px;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--accent) 10%,transparent),transparent 55%),var(--bg);text-align:center}
+.adhkar-reading-card p{margin:0;font-family:"Amiri","Readex Pro",serif;font-size:clamp(24px,5vw,34px);line-height:2}
+.adhkar-reading-card small{margin-top:12px;color:var(--muted);font-size:11px}
+.adhkar-reading-actions{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.adhkar-reading-actions button{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.adhkar-reading-actions .adhkar-reading-count{border-color:var(--accent);background:var(--accent);color:var(--bg2);font-weight:700}
+.adhkar-reading-actions button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){
+  .adhkar-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .adhkar-search-label{grid-column:1/-1;min-width:0}
+  .adhkar-category-label{min-width:0}
+  .adhkar-reading-toggle{align-self:end}
+  .adhkar-card-controls{display:grid;grid-template-columns:1fr 1fr}
+  .adhkar-count-button{grid-column:1/-1}
+  .adhkar-category-badge{width:fit-content;margin-inline-start:0}
+  .adhkar-reading-actions{grid-template-columns:1fr 1fr}
+  .adhkar-reading-count{grid-column:1/-1;grid-row:1}
+  .adhkar-reading-prev,.adhkar-reading-next{grid-row:2}
+  .adhkar-reading-card{min-height:38vh}
+  .adhkar-reading-card p{font-size:23px}
+}
+
+/* Homepage daily-use hierarchy */
+.home-quick-actions{
+  width:100%;
+  max-width:1160px;
+  margin:14px auto 0;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+.home-quick-actions a{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:54px;
+  padding:9px 12px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:color-mix(in srgb,var(--bg2) 82%,transparent);
+  color:var(--ink);
+  font-size:13px;
+  font-weight:700;
+  text-decoration:none;
+  transition:border-color .2s ease,background .2s ease,transform .2s ease;
+}
+.home-quick-actions a:hover{
+  transform:translateY(-2px);
+  border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 8%,var(--bg2));
+  color:var(--accent);
+}
+.home-quick-actions svg{
+  width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.hero-countdown-layout > .hero{justify-content:center}
+.countdown-heading-row{align-items:center}
+.countdown-heading{margin:0}
+.countdown-panel .pair{margin-top:14px}
+.countdown-panel .col{min-width:0}
+.ramadan-days-counter{margin-top:12px;padding:8px 10px}
+.countdown-panel .nights:empty{display:none}
+
+.home-adhkar-section{margin-top:16px}
+.home-adhkar-heading{text-align:right}
+.home-quran-resume{margin-top:16px}
+
+.daily-content-section{
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:color-mix(in srgb,var(--bg2) 72%,transparent);
+}
+.daily-content-section .section-capture-actions{
+  position:absolute;
+  top:20px;
+  left:20px;
+  margin:0;
+}
+.daily-content-section{position:relative}
+.daily-content-heading{padding-inline:4px}
+.daily-content-heading h2{font-size:clamp(19px,2.4vw,25px)}
+.daily-content-section .content-cards{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+.daily-content-section .verse{
+  position:relative;
+  min-height:190px;
+  margin:0;
+  padding:18px 16px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:color-mix(in srgb,var(--bg2) 88%,transparent);
+  box-shadow:none;
+}
+.daily-content-section .verse+.verse{padding-top:18px;border-top:1px solid var(--line)}
+.daily-content-section .verse p{
+  min-height:84px;
+  margin:8px 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(17px,1.6vw,21px);
+  line-height:1.9;
+}
+.daily-content-section .vh{padding-right:38px;padding-left:38px;text-align:center}
+.daily-content-section .vrow{flex-wrap:wrap;gap:6px}
+.daily-content-section .vrow small{width:100%;min-height:34px}
+
+.prayer-daily-layout{
+  grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);
+  gap:12px;
+  margin-top:16px;
+}
+.prayer-daily-layout > #prayer.prayer-card{
+  gap:8px!important;
+  padding:14px!important;
+  border-radius:22px;
+}
+.prayer-daily-layout > #notifications{
+  padding:14px!important;
+  border-radius:22px;
+}
+.prayer-card .global-location-picker{padding:8px;border-radius:14px}
+.location-summary-copy strong{font-size:12px}
+.location-status{font-size:10px}
+.detect-location-btn{min-height:38px;font-size:11px}
+.prayer-card .next-prayer-banner{font-size:13px!important}
+.prayer-card .next-prayer-remaining{font-size:17px!important}
+.prayer-card .pray{padding:6px!important}
+.prayer-card .pg{gap:6px}
+.prayer-card .pg > div{min-height:58px;padding:7px 4px;border-radius:12px}
+.prayer-card .pg b{font-size:13px}
+.prayer-card .pg small{font-size:11px}
+.prayer-checklist{padding:10px!important;border-radius:16px}
+.prayer-checklist-head{margin-bottom:7px}
+.prayer-checks{gap:5px}
+.prayer-checks label{min-height:38px;padding:6px 8px!important}
+.panel-head strong{font-size:15px}
+.notify-status{min-height:18px;margin:4px 0 0}
+.notify-options{gap:6px;margin-top:8px}
+.notify-option{min-height:46px;padding:8px!important;font-size:11px}
+.quran-daily-card{border-radius:22px}
+.quran-page{max-height:520px}
+
+@media(max-width:760px){
+  body{padding-bottom:112px}
+  .nav-menu-toggle{display:none!important}
+  main{padding-inline:0}
+  .hero-countdown-layout{gap:10px}
+  .hero{padding:18px 14px!important;border-radius:22px}
+  .hero-brand{justify-content:center}
+  .countdown-panel{padding:14px 10px!important;border-radius:22px}
+  .countdown-heading-row{justify-content:center}
+  .countdown-heading{font-size:16px}
+  .countdown-share-icon{width:34px;min-width:34px!important;height:34px;padding:7px!important}
+  .countdown-panel .pair{margin-top:8px}
+  .countdown-panel .col h2{font-size:14px}
+  .countdown-panel .nums{margin-top:4px}
+  .countdown-panel .n{font-size:26px}
+  .ramadan-days-counter{margin-top:8px;font-size:11px}
+  .ramadan-days-counter strong{font-size:20px}
+  .home-quick-actions{
+    grid-template-columns:repeat(4,minmax(82px,1fr));
+    gap:7px;
+    overflow-x:auto;
+    padding:2px 0 4px;
+    scrollbar-width:none;
+  }
+  .home-quick-actions::-webkit-scrollbar{display:none}
+  .home-quick-actions a{
+    min-height:64px;
+    flex-direction:column;
+    gap:5px;
+    padding:7px 5px;
+    border-radius:15px;
+    font-size:10px;
+  }
+  .home-quick-actions svg{width:19px;height:19px}
+  .home-quran-resume{margin:12px 0 0;padding:14px;border-radius:18px}
+  .home-quran-resume h2{font-size:16px}
+  .home-quran-resume-link{min-height:38px}
+  .home-adhkar-section{margin-top:12px;padding:14px;border-radius:20px}
+  .home-adhkar-heading{margin-bottom:10px}
+  .home-adhkar-heading h2{font-size:18px}
+  .home-adhkar-heading p{font-size:11px}
+  .home-adhkar-card{min-height:92px}
+
+  .daily-content-section{margin:12px 0;padding:14px 10px;border-radius:20px}
+  .daily-content-heading{margin-bottom:12px;padding-inline:6px}
+  .daily-content-heading h2{font-size:18px}
+  .daily-content-section .section-capture-actions{
+    top:10px;
+    left:10px;
+  }
+  .daily-content-section .section-capture-actions .capture-btn{
+    width:auto;
+    min-height:34px;
+    padding:7px 9px;
+    font-size:0;
+  }
+  .daily-content-section .section-capture-actions .capture-btn::after{content:"📸";font-size:16px}
+  .daily-content-section .content-cards{
+    display:flex;
+    width:100%;
+    overflow-x:auto;
+    gap:8px;
+    padding:2px 2px 8px;
+    scroll-snap-type:x mandatory;
+    scrollbar-width:none;
+  }
+  .daily-content-section .content-cards::-webkit-scrollbar{display:none}
+  .daily-content-section .verse{
+    flex:0 0 82%;
+    min-height:210px;
+    scroll-snap-align:start;
+    padding:16px 12px;
+  }
+  .daily-content-section .verse p{min-height:108px;font-size:18px}
+  .daily-content-section .card-capture-button{display:none}
+
+  .prayer-daily-layout{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+  .prayer-daily-layout > #prayer.prayer-card{padding:12px!important}
+  .prayer-daily-layout > #notifications{padding:12px!important}
+  .prayer-card .pg{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .prayer-card .pg > div{min-height:54px}
+  .prayer-checks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .prayer-checks label:last-child{grid-column:1/-1}
+  .quran-daily-card{margin:0!important;padding:14px!important}
+  .quran-page{max-height:52vh;padding:14px 12px;font-size:20px}
+  .quran-actions{display:grid;gap:7px}
+  .quran-actions button{width:100%}
+  .page-navigation-actions{right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .page-scroll-button{width:40px;height:40px}
+}
+
+@media(max-width:420px){
+  .countdown-panel .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .countdown-panel .nums{gap:4px}
+  .countdown-panel .nums > div{min-width:0}
+  .countdown-panel .l{font-size:10px}
+  .prayer-card .pg{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .prayer-card .pg > div:last-child{grid-column:1/-1}
+  .location-summary{align-items:flex-start}
+  .detect-location-btn{flex:0 0 auto}
+}
