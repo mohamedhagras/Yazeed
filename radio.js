@@ -355,7 +355,7 @@
     stopButton.disabled=!activeKind;
     miniPlayer.hidden=!activeKind;
     miniStation.textContent=nowPlaying.textContent;
-    miniPlayPause.textContent=isPlaying?"إيقاف مؤقت":"تشغيل";
+    miniPlayPause.textContent=isPlaying?"Ⅱ":"▶";
     miniPlayPause.setAttribute("aria-label",isPlaying?"إيقاف مؤقت":"تشغيل");
     miniPlayPause.disabled=activeKind!=="audio";
     miniStop.disabled=!activeKind;

@@ -9,7 +9,7 @@
     persistentBanner.className="global-radio-banner";
     persistentBanner.id="globalRadioBanner";
     persistentBanner.hidden=true;
-    persistentBanner.innerHTML='<button class="global-radio-open" type="button"><span class="global-radio-mark" aria-hidden="true">◉</span><span class="global-radio-copy"><span>مشغل الإذاعة</span><strong id="globalRadioStation">إذاعة القرآن الكريم</strong></span></button><button class="global-radio-play" id="globalRadioPlay" type="button" aria-label="تشغيل">تشغيل</button><button class="global-radio-stop" id="globalRadioStop" type="button" aria-label="إيقاف">إيقاف</button><audio id="globalRadioAudio" preload="none"></audio>';
+    persistentBanner.innerHTML='<button class="global-radio-open" type="button"><span class="global-radio-mark" aria-hidden="true">◉</span><span class="global-radio-copy"><span>مشغل الإذاعة</span><strong id="globalRadioStation">إذاعة القرآن الكريم</strong></span></button><button class="global-radio-play" id="globalRadioPlay" type="button" aria-label="تشغيل">▶</button><button class="global-radio-stop" id="globalRadioStop" type="button" aria-label="إيقاف">■</button><audio id="globalRadioAudio" preload="none"></audio>';
     document.body.appendChild(persistentBanner);
 
     var radioChannel=("BroadcastChannel" in window)?new BroadcastChannel("tazawwadu-radio-player"):null;
@@ -81,7 +81,7 @@
       document.getElementById("globalRadioStation").textContent=stationName;
       var play=document.getElementById("globalRadioPlay");
       var playing=currentState==="playing";
-      play.textContent=playing?"إيقاف مؤقت":"استئناف";
+      play.textContent=playing?"Ⅱ":"▶";
       play.setAttribute("aria-label",playing?"إيقاف مؤقت":"استئناف البث");
     }
     function broadcastRadio(type){
